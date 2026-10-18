@@ -71,9 +71,9 @@ The rubric explicitly rewards *strong context and evidence*. Fill in each item b
 | E1 | Scale of the UM international student population | UM official / QS / UM International Student Office publications | `[EVIDENCE]` |
 | E2 | Malaysia's national waste generation and landfill figures | SWCorp / Ministry of Housing and Local Government (KPKT) reports, national news | `[EVIDENCE]` |
 | E3 | Malaysia e-waste volume | Department of Environment (JAS/DOE) reports | `[EVIDENCE]` |
-| E4 | **Primary survey** (n ≥ 80 UM students): how many items students discard at move-out, estimated value, and current disposal method | Your own Google Form, distributed Week 2–3 | `[EVIDENCE — to collect]` |
+| E4 | **Primary survey** (n ≥ 50 university students — *Objective 1*): how many items students discard at move-out, estimated value, current disposal method, and ranked desirability of candidate platform features | Your own Google Form, distributed from Week 2, closed 3 Nov 2026 | `[EVIDENCE — to collect]` |
 | E5 | **Photographic evidence** of discarded usable items at hostel bin areas during a move-out period | Team site visit (also serves as video footage for Scene 3) | `[EVIDENCE — to collect]` |
-| E6 | 10–15 short interviews with students who have moved out, and with new students | Team interviews | `[EVIDENCE — to collect]` |
+| E6 | 8–10 short interviews with students who have moved out, and with new students (supporting the survey) | Team interviews | `[EVIDENCE — to collect]` |
 
 🧩 **E4、E5、E6 是你们自己产出的原始数据，价值最高**——它同时满足三件事：(a) 评分要的 "evidence"；(b) *Reviews with Customers* 的证明；(c) 视频 Scene 3 和 Scene 4 的真实素材。**强烈建议 Week 2–3 就做。**
 
@@ -81,14 +81,42 @@ The rubric explicitly rewards *strong context and evidence*. Fill in each item b
 
 # 3. Project Objectives (SMART)
 
-| # | Objective | S | M | A | R | T |
-|---|---|---|---|---|---|---|
-| **O1** | **Build:** By **Week 10**, deliver a deployed, functional web prototype that lets a verified UM student list an item, browse and search listings, and contact a seller — validated by **≥ 100 registered users**. | Build a specific platform | 100 registered users; 3 core functions | Feasible for a 8–10 member team in 12 weeks | Directly delivers the reuse mechanism | Deadline: Week 10 |
-| **O2** | **Facilitate reuse:** By **Week 11**, enable **≥ 50 completed peer-to-peer item exchanges** among UM students, diverting **≥ 150 kg** of reusable goods from disposal. | Transactions + weight diverted | Count of exchanges; kg diverted | Campus-only transactions are logistically simple | The core sustainability outcome | Deadline: Week 11 |
-| **O3** | **Quantify impact:** By **Week 12**, produce a documented, source-cited estimate of environmental impact (items reused, kg diverted, estimated CO₂e avoided). | Quantified environmental impact | Kg + CO₂e with stated method | Estimation from published emission factors is achievable | Provides verifiable sustainability proof | Deadline: Week 12 |
-| **O4** | **Raise awareness:** By **Week 12**, engage **≥ 200 UM students** through **≥ 2 on-campus activities**, and measure the change in reuse intent via a pre/post survey. | Awareness campaign | 200 students; 2 activities; survey delta | Achievable with hostel-level outreach | Behavioural change sustains the outcome | Deadline: Week 12 |
+## 3.1 The three objectives
 
-🧩 **注意**：目标必须能被"验收"。每个 O 都有数字 + 期限，这样 Report 的 *Project Objectives Achievement* 一节才能逐条打勾或说明偏差。如果第 11 周只做到 40 笔交易，那就是一个有故事可讲的偏差，反而是加分素材。
+| # | Objective | Deadline | Milestones |
+|---|---|---|---|
+| **O1** | To **identify key platform features and user preferences** for a campus second-hand marketplace, using a survey to collect opinions from **at least 50 university students**. | **7 November 2026** (Week 4) | M2, M4 |
+| **O2** | To **develop a web application** to facilitate second-hand item trading and promote sustainable consumption among university students. | **Week 10** (week ending 20 December 2026) | M7, M8 |
+| **O3** | To **evaluate the web application** with **at least 10 potential users** and obtain an **average usability score of at least 7 out of 10**. | **22 December 2026** (Week 11) | M9 |
+
+## 3.2 SMART check
+
+| Criterion | O1 — Identify features & preferences | O2 — Develop the web application | O3 — Evaluate with users |
+|---|---|---|---|
+| **Specific** | Survey-based identification of the features and preferences that matter to campus users | One named artefact: a working web application for peer-to-peer second-hand trading | Usability evaluation of that application with real potential users |
+| **Measurable** | ≥ 50 survey responses collected and analysed | Application released and functional — registration, listing, browse/search, contact | ≥ 10 participants; average usability score ≥ 7/10 |
+| **Achievable** | 50 responses is realistic via student group chats and hostel outreach over two weeks | Scope is deliberately bounded (see §7); built by a team with existing web development skills | 10 participants × ~30-minute sessions is a small, controlled effort |
+| **Relevant** | Removes the main risk of building the wrong features | Directly addresses the campus reuse problem stated in §2 | Confirms the application is genuinely usable, not merely built |
+| **Time-bound** | 7 Nov 2026 | Week 10 — ends 20 Dec 2026 | 22 Dec 2026 |
+
+## 3.3 How each objective will be evidenced
+
+| Objective | Evidence for the final report | Data source |
+|---|---|---|
+| **O1** | Questionnaire, response count, result charts, ranked feature list, resulting product backlog | Google Form (n ≥ 50) + supporting interviews |
+| **O2** | Live URL, screenshots of each released feature, changelog, sprint demos | Deployed application + Kanban board |
+| **O3** | Test plan, task success rates, per-participant usability scores, average score vs the 7/10 target | Usability test forms + session notes/recordings |
+
+## 3.4 Outcomes we are deliberately *not* writing as objectives
+
+These are still reported, but as **supporting evidence** rather than committed objectives — so the team is not graded against numbers it has not promised:
+
+- **Waste diverted (kg) and estimated CO₂e avoided** — kept as supporting sustainability evidence for the "promote sustainable consumption" claim inside **O2**, not as a standalone objective.
+- **Awareness / outreach reach targets** — these describe the **activities needed to recruit users** for O3, not outcomes the team commits to.
+
+🧩 **为什么这样改**：原来的 4 个目标里，"≥ 150 kg diverted" 和 "≥ 200 人触达" 是你们**没有承诺**的数字。一旦写进 objectives，Report 的 *Project Objectives Achievement* 就必须逐条对照——做不到就是减分。现在这一版，每个目标都能在排期表里找到对应的任务（O1 → 1.2.4–1.2.5；O2 → 1.3.2.x；O3 → 1.3.3.x）和里程碑（M2/M4/M8/M9），也都在 2026 年 12 月 22 日前可以完成。
+
+🧩 **偏差也是素材**：每个目标都有数字 + 期限，报告里可以逐条打勾或解释偏差。如果 O3 的平均分只做到 6.5，那是一个有故事可讲的偏差（做了什么改进、为什么），反而是加分素材。
 
 ---
 
@@ -98,8 +126,8 @@ The rubric explicitly rewards *strong context and evidence*. Fill in each item b
 
 | ID | Deliverable | Format | Due | Owner |
 |---|---|---|---|---|
-| **D1** | **Functional web app prototype** — deployed, publicly accessible URL, supporting: student-email registration, item listing with photos, browse/search/filter, item detail, in-app messaging, mark-as-sold | Live web application | Week 10 | Dev team |
-| **D2** | **User research pack** — survey results (n ≥ 80), interview notes, consolidated requirements list | PDF / spreadsheet | Week 5 | BA + UX |
+| **D1** | **Functional web application** — deployed, publicly accessible URL, supporting: student-email registration, item listing with photos, browse/search/filter, item detail, in-app messaging, mark-as-sold | Live web application | Week 10 (18 Dec) | Dev team |
+| **D2** | **User research & usability evaluation pack** — survey questionnaire and results (**n ≥ 50**, closes 3 Nov), interview notes, ranked feature list, consolidated requirements, then the usability test plan and results (**≥ 10 users, average score ≥ 7/10**) | PDF / spreadsheets | Week 4 → Week 11 | BA + UX + Analyst |
 | **D3** | **Project management artefacts** — WBS, Gantt chart (planned vs actual), Kanban board, risk register, meeting minutes, task-tracking dashboards | Exported charts + screenshots | Ongoing to Week 14 | Project Lead |
 | **D4** | **Promotional & outreach kit** — posters, WhatsApp/social media share cards, on-campus activity materials | Design files + photos of use | Week 11 | Marketing |
 | **D5** | **Impact report** — waste diverted in kg, estimated CO₂e avoided, methodology and assumptions | Section of final report | Week 12 | Impact Analyst |
@@ -118,26 +146,31 @@ The rubric explicitly rewards *strong context and evidence*. Fill in each item b
 
 # 5. Milestones & High-Level Schedule
 
-| Week | Dates (est.) | Phase | Milestone / Gate | Deliverable evidence |
+Full detail (91 work packages, 13 milestones, per-member hour estimates) is in `deliverables/WIX2002_Project_Schedule_v1.xlsx`.
+
+| ID | Milestone | Date | Week | Objective |
 |---|---|---|---|---|
-| 1 | 10-05 | Initiation | Project brief received; **filming starts** | Team charter, first video clip |
-| **2** | 10-12 | Planning | **Group registered; roles assigned; PM tool set up; WBS + Gantt v1** | Kanban board live, roles matrix |
-| 3 | 10-19 | Planning | **User survey closed (n ≥ 80); requirements defined; scope frozen** | D2 draft, scope statement |
-| **4** | 10-26 | Proposal | **🎯 GATE 1: Project Proposal Presentation (5%)** | Infographic submitted |
-| 5 | 11-02 | Design | Low-fi prototype reviewed with 5–8 students | Figma screens, review minutes |
-| 6 | 11-09 | Build | Core listing + browse functions working | Sprint 1 demo |
-| 7 | 11-16 | Build | Search, filters, item detail complete | Sprint 2 demo |
-| 8 | 11-23 | Build | Registration + messaging complete; **internal QA passed** | Test log |
-| 9 | 11-30 | Build | **Beta release to 20 users; UAT round 1** | UAT feedback log |
-| **10** | 12-07 | Release | **🎯 GATE 2: Public launch (D1); ≥ 100 registered users** | Live URL, analytics |
-| 11 | 12-14 | Growth | **≥ 50 completed exchanges; outreach activity 2 completed** | Transaction log, event photos |
-| **12** | 12-21 | Closing | **🎯 GATE 3: Project execution closes; impact data frozen (D5)** | Impact report, kg/CO₂e figures |
-| 13 | 12-28 | Reporting | Final presentation prepared; video rough cut | Infographic v2, rough cut |
-| **14** | 01-04 | Reporting | **🎯 GATE 4: Final Presentation (10%), Report (10%), Video (25%), Peer Evaluation** | All submissions |
+| **M1** | Project charter & team formation approved | Fri 23 Oct 2026 | W2 | — |
+| **M2** | Survey closed — **≥ 50 responses collected** | Tue 03 Nov 2026 | W4 | **O1** |
+| **M3** | Project Proposal Presentation delivered (5%) | Thu 05 Nov 2026 | W4 | — |
+| **M4** | Survey analysed — **key platform features & user preferences identified** | Sat 07 Nov 2026 | W4 | **O1** |
+| **M5** | Requirements & scope baseline frozen | Mon 09 Nov 2026 | W5 | — |
+| **M6** | Low-fidelity design validated with users | Mon 16 Nov 2026 | W6 | — |
+| **M7** | Core application feature-complete | Sun 06 Dec 2026 | W8 | O2 |
+| **M8** | **Web application developed & released** | Fri 18 Dec 2026 | W10 | **O2** |
+| **M9** | **Usability evaluation completed — ≥ 10 users, average ≥ 7/10** | Tue 22 Dec 2026 | W11 | **O3** |
+| **M10** | Impact & sustainability data frozen | Wed 30 Dec 2026 | W12 | — |
+| **M11** | **ALL PROJECT TASKS COMPLETE — hard deadline** | Fri 01 Jan 2027 | W12 | — |
+| **M12** | Final Project Presentation completed (10%) | Fri 08 Jan 2027 | W13 | — |
+| **M13** | Final Report + Video + Peer Evaluation submitted | Fri 15 Jan 2027 | W14 | — |
 
-> 📌 Exact dates must be confirmed against the official UM academic calendar (including any mid-semester break). **Action: verify with the tutorial lecturer in Week 2.**
+**Week mapping used:** W1 = 12–18 Oct 2026 … W11 = 21–27 Dec 2026, W12 = 28 Dec 2026 – 1 Jan 2027; W13 = 4–10 Jan 2027; W14 = 11–17 Jan 2027.
 
-🧩 四个 GATE 是"里程碑"，其余是任务。甘特图上要把 GATE 做成菱形标记——这样评审一眼能看到你懂什么是 milestone。
+> 📌 Week 1 = Monday 12 October 2026 is derived from the lecturer's note *"all project tasks should be completed by latest 1 January 2027 (Friday, Week 12)"* and from the dates already present in the draft template. **Action: verify the Week 4 / Week 13 / Week 14 dates with the tutorial lecturer in Week 2.**
+
+🧩 **M2、M4、M8、M9 就是你们的 3 个 objective 的验收点**——甘特图上做成菱形标记，报告里直接按 ID 引用。这样 *Project Objectives Achievement* 一节就有据可依。
+
+🧩 四个主要关卡：**M3** 提案汇报（W4, 5%）· **M8** 应用上线（W10）· **M9** 可用性评估达标（W11）· **M13** 全部提交（W14）。
 
 ---
 
@@ -173,8 +206,9 @@ The brief permits (but does not require) low-code/no-code platforms. The team ha
 - Event logging for: registration, listing created, listing viewed, message sent, item marked sold
 - An **item weight register** — for each completed exchange, record the item's approximate weight to enable the kg-diverted calculation
 - A documented CO₂e estimation method with **cited emission factors** (no self-invented numbers)
+- A **usability scoring instrument** — a fixed 1–10 scale applied to every evaluation session, with per-participant scores retained so the aggregate average can be reported against the ≥ 7/10 target in O3
 
-🧩 最后一条很重要。报告里如果写"我们减少了 500kg CO₂"，必须能说清**怎么算出来的、用的哪个排放因子、出处在哪**。否则会被当成编数据。
+🧩 最后一条很重要。报告里如果写"我们减少了 500kg CO₂"，必须能说清**怎么算出来的、用的哪个排放因子、出处在哪**。否则会被当成编数据。而 O3 的"平均分 ≥ 7/10"必须能拿出**每个参与者的原始打分**，不能只有一个总分。
 
 ---
 
@@ -253,13 +287,13 @@ A structured feedback loop, not a one-off. Every review produces **written evide
 
 | # | When | Review type | Participants | Purpose | Evidence produced |
 |---|---|---|---|---|---|
-| **R1** | Week 2–3 | **Requirements interviews** (10–15 × 15 min) | Sellers who recently moved out + newly arrived students | Understand actual disposal and acquisition behaviour | Interview notes, consolidated requirement list |
-| **R2** | Week 3 | **Online survey** (n ≥ 80) | UM students | Quantify the problem: items discarded, estimated value, current channels | Survey results charts (D2) |
-| **R3** | Week 3 | **Scope confirmation review** | Lecturer / client | Confirm the problem framing and objective are acceptable before building | Signed-off scope statement |
-| **R4** | Week 5 | **Low-fidelity design review** (2 sessions × 4 students) | Target users | Validate the core flow: register → list → browse → contact | Annotated wireframes, change log |
-| **R5** | Week 9 | **UAT Round 1** (8–10 students, task-based) | Target users | Find usability defects before public launch | Test scripts, defect log, fixes |
-| **R6** | Week 10–11 | **Beta feedback** (in-app feedback form + 1 group discussion) | 20 beta users | Improve listing quality and messaging flow | Feedback themes, backlog updates |
-| **R7** | Week 11–12 | **Post-use survey** | Users who completed an exchange | Measure satisfaction and reuse intention change | Pre/post comparison charts |
+| **R1** | Week 2–3 | **Requirements interviews** (8–10 × 15 min) | Sellers who recently moved out + newly arrived students | Understand actual disposal and acquisition behaviour | Interview notes, consolidated requirement list |
+| **R2** | Week 3–4 (closes 3 Nov) | **Online survey** (n ≥ 50) — *Objective 1* | University students | Quantify the problem: items discarded, estimated value, current channels; rank candidate features | Survey response count, result charts, ranked feature list (D2) |
+| **R3** | Week 4 | **Scope confirmation review** | Lecturer / client | Confirm the problem framing and objectives are acceptable before building | Signed-off scope statement |
+| **R4** | Week 6 | **Low-fidelity design review** (2 sessions × 4 students) | Target users | Validate the core flow: register → list → browse → contact | Annotated wireframes, change log |
+| **R5** | Week 10 (11–16 Dec) | **UAT Round 1** (8–10 students, task-based) | Target users | Find functional defects before release | Test scripts, defect log, fixes |
+| **R6** | Week 11 (16–22 Dec) | **Usability evaluation** (**≥ 10 potential users**, 1–10 scale) — *Objective 3* | Potential users | Measure usability; target **average ≥ 7/10** | Test plan, per-participant scores, average score, improvement list |
+| **R7** | Week 11 (22–28 Dec) | **Post-use survey** & satisfaction analysis | Users who completed an exchange | Measure satisfaction and change in reuse intention | Pre/post comparison charts |
 | **R8** | Weekly | **Internal progress review** | Whole team | Task status, blockers, burndown | Kanban screenshots, meeting minutes |
 | **R9** | Week 13 | **Pre-submission review** | Lecturer | Validate deliverables against requirements | Review notes, final adjustments |
 
@@ -291,16 +325,17 @@ Brief demands: *"Makes effective use of charts, icons, and diagrams rather than 
 │  CampusLoop — Peer-to-Peer Campus Reuse, Universiti Malaya   │
 │  [Logo] · WIX2002 Section XX · Group X · Members (photo strip)│
 ├───────────────────────────┬──────────────────────────────────┤
-│ ② PROBLEM STATEMENT       │ ③ OBJECTIVES (4 icons + targets) │
-│  [Icon: bin + furniture]  │  🎯 O1 Build   → 100 users, W10  │
-│  Big number: [EVIDENCE]   │  🎯 O2 Reuse   → 50 trades, W11  │
-│  → Where usable goods go  │  🎯 O3 Impact  → 150 kg, W12     │
-│  [Photo: discarded items] │  🎯 O4 Engage  → 200 students    │
+│ ② PROBLEM STATEMENT       │ ③ OBJECTIVES (3 icons + targets) │
+│  [Icon: bin + furniture]  │  🎯 O1 Survey  → 50 responses     │
+│  Big number: [EVIDENCE]   │         + features ranked, 7 Nov  │
+│  → Where usable goods go  │  🎯 O2 Develop → web app live W10 │
+│  [Photo: discarded items] │  🎯 O3 Evaluate→ 10 users, 7/10,  │
+│                           │                   22 Dec          │
 ├───────────────────────────┴──────────────────────────────────┤
 │ ④ DELIVERABLES  [7 icons in a row with short labels D1–D7]    │
 ├──────────────────────────────────────────────────────────────┤
 │ ⑤ MILESTONES & SCHEDULE  [Gantt chart graphic, Weeks 1–14]    │
-│    ◆GATE1 W4  ◆GATE2 W10  ◆GATE3 W12  ◆GATE4 W14             │
+│   ◆M3 W4 proposal ◆M8 W10 app live ◆M9 W11 usability ◆M13 W14│
 ├───────────────────────────┬──────────────────────────────────┤
 │ ⑥ TECHNICAL REQUIREMENTS  │ ⑦ LIMITS & EXCLUSIONS            │
 │  [Stack diagram:          │  [Two columns:                   │
@@ -320,7 +355,7 @@ Brief demands: *"Makes effective use of charts, icons, and diagrams rather than 
 **Design notes:**
 - One accent colour (green — sustainability) + neutral greys. Nothing else.
 - Every section must contain at least one chart, icon, photo or diagram.
-- Numbers bigger than sentences: `150 kg` should be visually dominant, not "we diverted approximately 150 kilograms".
+- Numbers bigger than sentences: `50 responses` and `7.2/10` should be visually dominant, not buried in a sentence.
 - Include **real photos** of discarded items (E5) — photographic evidence is far stronger than text.
 
 ---
@@ -342,12 +377,15 @@ Brief demands: *"Makes effective use of charts, icons, and diagrams rather than 
 | 1 | Confirm group registration and finalise role assignment | Project Lead | Week 2 end |
 | 2 | **Start filming** — record the first group meeting (2–3 clips) | Media Lead | Immediately |
 | 3 | Select and set up the project management tool; create the Kanban board and Gantt v1 | Project Lead + PMO | Week 2 end |
-| 4 | Draft the survey (targeting n ≥ 80) and distribute via student groups | Analyst + Marketing | Week 3 |
-| 5 | Conduct 10–15 requirement interviews | BA + UX | Week 3 |
+| 4 | **Draft the survey (target n ≥ 50)** and distribute via student group chats + hostel outreach — survey **must close 3 Nov** so analysis lands by 7 Nov | Analyst + Marketing | Week 2 → close 3 Nov |
+| 5 | Conduct 8–10 requirement interviews | BA + UX | Week 2–3 |
 | 6 | Site visit to hostel bin areas — photograph discarded usable items | Whole team (filmed) | Week 3 |
 | 7 | Collect the `[EVIDENCE]` citations (E1–E3) and build the reference list | Documentation Lead | Week 3 |
-| 8 | Confirm Week 4 and Week 14 dates with the lecturer | Project Lead | Week 2 end |
+| 8 | Confirm the Week 4 / Week 13 / Week 14 dates with the lecturer | Project Lead | Week 2 end |
 | 9 | Freeze scope and build the infographic | Whole team | Week 3–4 |
+| 10 | **Secure the sponsor / collaborator** and issue the formal collaboration letter (the template requires one) | Project Lead | Week 2 |
+| 11 | Draft the usability test plan and the 1–10 scoring instrument early, so it is ready well before the December evaluation | QA + UX | Week 4 |
+| 12 | Fill in the real member names in the Excel schedule (row 8) and adjust the hour columns to the actual group size | Project Lead | Week 2 end |
 
 ---
 

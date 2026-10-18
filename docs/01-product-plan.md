@@ -1,3 +1,18 @@
+> # 🚫 内部讨论稿 —— 不得提交
+> ### INTERNAL DISCUSSION DRAFT — DO NOT SUBMIT
+>
+> 本文件包含 **AI 辅助生成的完整章节**。根据 WIX2002 的 **AI Level 2 – Limited Usage** 政策，
+> *"Submitting AI-generated content as original work (e.g., full sections of the report written by AI)"*
+> 属于**明确禁止**行为。
+>
+> **本文件仅用于团队内部头脑风暴与方向讨论。**
+> 任何进入 Project Report、Final Presentation 或视频的内容，**必须由团队成员用自己的话重新撰写**。
+> 报告正文、**Timeline Analysis** 与 **Budget Analysis** 必须完全由团队自行完成。
+>
+> 处置计划：v1 提交前移入 `brainstorm/` 或删除。
+
+---
+
 # 马来亚大学（Universiti Malaya）留学生二手交易平台 —— 产品策划文案
 
 > 版本：v1.0（初稿）

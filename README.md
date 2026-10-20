@@ -137,10 +137,12 @@ be captured **progressively from Week 1**, not filmed at the end.
 │  ├─ 03-assignment-brief.md   ← requirement & rubric interpretation (read this first)
 │  └─ 04-proposal-draft.md     ← Week 4 proposal draft (9 required sections)
 ├─ deliverables/               ← official outputs
-│  ├─ WIX2002_Project_Schedule_v1.xlsx   (WBS + Gantt + milestones + roles)
-│  └─ WIX2002_Schedule_v1.md             (same content, readable version)
+│  ├─ WIX2002_Project_Schedule_v1.xlsx   (WBS + Gantt + milestones + roles + member assignments)
+│  ├─ WIX2002_Schedule_v1.md             (same content, readable version)
+│  └─ WIX2002_Member_Assignments.md      ← who does what (give this to the group)
 └─ scripts/
-   └─ build_schedule.py        (regenerates the schedule files)
+   ├─ build_schedule.py           (regenerates the schedule files)
+   └─ build_member_assignments.py (regenerates the member assignment sheet)
 ```
 
 ---
@@ -161,6 +163,12 @@ be captured **progressively from Week 1**, not filmed at the end.
 | J | Media & Documentation | Continuous filming, minutes, video editing |
 
 *Member names to be confirmed (8–10 members).*
+
+👉 **Each member's full task list, dates and hours:**
+[`deliverables/WIX2002_Member_Assignments.md`](deliverables/WIX2002_Member_Assignments.md)
+(also as the **Member Assignments** sheet inside the Excel schedule).
+
+Estimated effort: **943 person-hours total · ~94 h per member** (spread 78.5–110.5 h).
 
 ---
 

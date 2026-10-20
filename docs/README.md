@@ -18,9 +18,11 @@
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| `deliverables/WIX2002_Project_Schedule_v1.xlsx` | **项目排期表（WBS）**：4 阶段 91 个任务、12 个里程碑、甘特图、成员工时、里程碑登记表、角色分工表 | 🔶 待填姓名/日期核对 |
+| `deliverables/WIX2002_Project_Schedule_v1.xlsx` | **项目排期表（WBS）**：6 个工作表 —— WBS 与排期、甘特图、里程碑登记表（M1–M13）、角色分工、说明与假设、**成员工时分配** | 🔶 待填姓名/日期核对 |
 | `deliverables/WIX2002_Schedule_v1.md` | 同上内容的 Markdown 版（含文字版甘特图），便于讨论与引用 | ✅ |
-| `scripts/build_schedule.py` | 生成上述两个文件的脚本，改数据后重跑即可 | ✅ |
+| `deliverables/WIX2002_Member_Assignments.md` | **按人分工表**：每个人的完整任务清单、日期、工时、负责的里程碑，以及"本周要做什么" | ✅ 可直接发群里 |
+| `scripts/build_schedule.py` | 生成排期表与 Markdown 版的脚本 | ✅ |
+| `scripts/build_member_assignments.py` | 生成按人分工表的脚本（从同一份 WBS 生成，日期工时保证一致） | ✅ |
 
 ## 排期锚点
 

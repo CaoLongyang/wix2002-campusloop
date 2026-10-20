@@ -12,10 +12,10 @@ This file mirrors the workbook `WIX2002_Project_Schedule_v1.xlsx`. Estimated hou
 | WBS | Phase | Start | End | Tasks | Est. person-hours |
 |---|---|---|---|---|---|
 | 1.1 | DEFINING | 12 Oct | 25 Oct | 6 | 58.0 |
-| 1.2 | PLANNING | 19 Oct | 09 Nov | 20 | 129.0 |
+| 1.2 | PLANNING | 19 Oct | 09 Nov | 24 | 157.0 |
 | 1.3 | EXECUTING | 02 Nov | 01 Jan | 51 | 597.0 |
 | 1.4 | CLOSING | 28 Dec | 15 Jan | 16 | 131.0 |
-| | **TOTAL** | | | **93** | **915.0** |
+| | **TOTAL** | | | **97** | **943.0** |
 
 ## 1.1 DEFINING  (12 Oct – 25 Oct)
 
@@ -48,10 +48,14 @@ This file mirrors the workbook `WIX2002_Project_Schedule_v1.xlsx`. Estimated hou
 | `1.2.14` | Revise & finalise proposal content | 30 Oct | 03 Nov | All | 11.0 |
 | `1.2.15` | Prepare proposal infographic | 01 Nov | 04 Nov | B, C, J | 11.0 |
 | `1.2.16` | Rehearse proposal presentation | 04 Nov | 05 Nov | All | 10.0 |
-| `1.2.17` | ◆ [M2] Survey closed — ≥ 50 responses collected | 03 Nov | 03 Nov | milestone | — |
-| `1.2.18` | ◆ [M3] Project Proposal Presentation delivered (Week 4) | 05 Nov | 05 Nov | milestone | — |
-| `1.2.19` | ◆ [M4] Survey analysed — key platform features & user preferences identified | 07 Nov | 07 Nov | milestone | — |
-| `1.2.20` | ◆ [M5] Requirements & scope baseline frozen | 09 Nov | 09 Nov | milestone | — |
+| `1.2.17` | Set up development toolchain & Git workflow (local env, linters, branching) | 19 Oct | 23 Oct | D, E, F | 8.0 |
+| `1.2.18` | UI design spike: listing card & browse prototype (de-risk the build) | 26 Oct | 30 Oct | C, E | 8.0 |
+| `1.2.19` | Evaluate low-code / no-code fallback platform (contingency) | 26 Oct | 30 Oct | E, F | 6.0 |
+| `1.2.20` | Draft test strategy, acceptance criteria & defect-tracking template | 21 Oct | 01 Nov | G | 6.0 |
+| `1.2.21` | ◆ [M2] Survey closed — ≥ 50 responses collected | 03 Nov | 03 Nov | milestone | — |
+| `1.2.22` | ◆ [M3] Project Proposal Presentation delivered (Week 4) | 05 Nov | 05 Nov | milestone | — |
+| `1.2.23` | ◆ [M4] Survey analysed — key platform features & user preferences identified | 07 Nov | 07 Nov | milestone | — |
+| `1.2.24` | ◆ [M5] Requirements & scope baseline frozen | 09 Nov | 09 Nov | milestone | — |
 
 ## 1.3 EXECUTING  (02 Nov – 01 Jan)
 
@@ -189,10 +193,14 @@ This file mirrors the workbook `WIX2002_Project_Schedule_v1.xlsx`. Estimated hou
 1.2.14      Revise & finalise proposal content             ██ ██                               
 1.2.15      Prepare proposal infographic                   ██ ██                               
 1.2.16      Rehearse proposal presentation                    ██                               
-1.2.17      [M2] Survey closed — ≥ 50 responses coll          ◆                                
-1.2.18      [M3] Project Proposal Presentation deliv          ◆                                
-1.2.19      [M4] Survey analysed — key platform feat          ◆                                
-1.2.20      [M5] Requirements & scope baseline froze             ◆                             
+1.2.17      Set up development toolchain & Git workf    ██                                     
+1.2.18      UI design spike: listing card & browse p       ██                                  
+1.2.19      Evaluate low-code / no-code fallback pla       ██                                  
+1.2.20      Draft test strategy, acceptance criteria    ██ ██                                  
+1.2.21      [M2] Survey closed — ≥ 50 responses coll          ◆                                
+1.2.22      [M3] Project Proposal Presentation deliv          ◆                                
+1.2.23      [M4] Survey analysed — key platform feat          ◆                                
+1.2.24      [M5] Requirements & scope baseline froze             ◆                             
 1.3     EXECUTING                                             ██ ██ ██ ██ ██ ██ ██ ██ ██       
 1.3.1       Communications                                       ██ ██ ██ ██ ██ ██ ██ ██       
 1.3.1.1         Document weekly team meetings                    ██ ██ ██ ██ ██ ██ ██ ██       
@@ -280,5 +288,5 @@ This file mirrors the workbook `WIX2002_Project_Schedule_v1.xlsx`. Estimated hou
 
 | Member | A (Project Lead) | B (Product Owner / BA) | C (UI/UX Lead) | D (Frontend Dev 1) | E (Frontend Dev 2) | F (Backend Dev) | G (QA / Test Coordinator) | H (Data & Impact Analyst) | I (Marketing & Outreach Lead) | J (Media & Documentation) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **Total** | 101.5 | 110.5 | 94.5 | 79.5 | 81.5 | 89.5 | 72.5 | 106.5 | 78.5 | 100.5 |
-| h / week (12 wks) | 8.5 | 9.2 | 7.9 | 6.6 | 6.8 | 7.5 | 6.0 | 8.9 | 6.5 | 8.4 |
+| **Total** | 101.5 | 110.5 | 96.5 | 81.5 | 94.5 | 94.5 | 78.5 | 106.5 | 78.5 | 100.5 |
+| h / week (12 wks) | 8.5 | 9.2 | 8.0 | 6.8 | 7.9 | 7.9 | 6.5 | 8.9 | 6.5 | 8.4 |

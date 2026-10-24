@@ -139,10 +139,12 @@ be captured **progressively from Week 1**, not filmed at the end.
 ├─ deliverables/               ← official outputs
 │  ├─ WIX2002_Project_Schedule_v1.xlsx   (WBS + Gantt + milestones + roles + member assignments)
 │  ├─ WIX2002_Schedule_v1.md             (same content, readable version)
-│  └─ WIX2002_Member_Assignments.md      ← who does what (give this to the group)
+│  ├─ WIX2002_Member_Assignments.md      ← who does what (give this to the group)
+│  └─ WIX2002_Project_Proposal_v2.docx   ← Week 4 proposal draft, all nine sections filled
 └─ scripts/
    ├─ build_schedule.py           (regenerates the schedule files)
-   └─ build_member_assignments.py (regenerates the member assignment sheet)
+   ├─ build_member_assignments.py (regenerates the member assignment sheet)
+   └─ update_proposal_docx.py     (rebuilds the proposal docx from the original template)
 ```
 
 ---

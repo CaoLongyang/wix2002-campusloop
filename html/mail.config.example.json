@@ -1,0 +1,13 @@
+{
+  "_comment": "Copy this file to mail.config.json and fill in a real SMTP account. The server re-reads it whenever it changes, so no restart is needed. Without it CampusLoop still works: the code is shown on the page.",
+  "_comment_port": "587 with tls true (STARTTLS), or 465 with tls false (implicit TLS).",
+  "_comment_password": "Gmail needs an App Password, QQ Mail an 授权码, 163 a 客户端授权密码. A normal login password is always rejected.",
+  "_comment_copy_to": "Optional: an extra address that receives every code, for when you cannot read the student inbox yet. Delete it before sharing the project.",
+  "host": "smtp.gmail.com",
+  "port": 587,
+  "tls": true,
+  "user": "you@gmail.com",
+  "password": "your-app-password",
+  "from": "CampusLoop <you@gmail.com>",
+  "copy_to": ""
+}

@@ -20,11 +20,29 @@
     { slug: 'free',      zh: '免费赠送', en: 'Free',      glyph: '🎁' },
   ];
 
-  const ZONES = [
-    'KK1', 'KK2', 'KK3', 'KK4', 'KK5', 'KK6', 'KK7', 'KK8', 'KK9', 'KK10', 'KK11', 'KK12',
-    'KK7 Canteen', 'KK12 Café', 'Gateway', 'UM Sentral', 'LRT Universiti',
-    'FSKTM Block A', 'Faculty of Arts', 'South View', 'Vista Komanwel', 'Pantai Hillpark',
+  // Pickup areas, grouped the way they are shown in the menus and the filter.
+  // To add a place, put its name in the right group. Do not rename one that is
+  // already in use: listings store the name itself.
+  const ZONE_GROUPS = [
+    { label: 'Residential colleges', zones: [
+      'KK1', 'KK2', 'KK3', 'KK4', 'KK5', 'KK6', 'KK7', 'KK8', 'KK9', 'KK10', 'KK11', 'KK12',
+      'International House' ] },
+    { label: 'Around campus', zones: [
+      'KK7 Canteen', 'KK12 Café', 'Gateway', 'UM Sentral', 'LRT Universiti',
+      'FSKTM Block A', 'Faculty of Arts' ] },
+    { label: 'Petaling Jaya side', zones: [
+      'Centrestage', 'Ryan & Miho', 'Pacific 63', 'Pacific Star', 'PJ Midtown', 'Atwater',
+      "Avenue D'Vogue", 'Seventeen Residences', 'Tiara Damansara', 'Jasmine Tower',
+      'University Tower', 'Mahsa Avenue' ] },
+    { label: 'Bangsar South & Pantai', zones: [
+      'South View', 'Southlink', 'Vista Komanwel', 'Vista Angkasa', 'KL Gateway Residences',
+      'Residence Kerinchi', 'Camellia', 'Novum', 'Laurel Residence', 'Komune Living',
+      'Pantai Hillpark', 'Pantai Panorama' ] },
   ];
+  const ZONES = ZONE_GROUPS.flatMap(g => g.zones);
+  const zoneOptions = (chosen, note = '') => ZONE_GROUPS.map(g =>
+    `<optgroup label="${esc(g.label)}">${g.zones.map(z =>
+      `<option value="${esc(z)}"${z === chosen ? ' selected' : ''}>${esc(z)}${z === chosen ? note : ''}</option>`).join('')}</optgroup>`).join('');
 
   const CONDITIONS = [
     { k: 'NEW',      label: 'Like new',  zh: '几乎全新' },
@@ -975,8 +993,8 @@
             <div class="hero-stat-label">Verified<br>@siswa.um.edu.my</div>
           </div>
           <div class="hero-stat">
-            <div class="hero-stat-num serif">12<em> zones</em></div>
-            <div class="hero-stat-label">From KK1 to<br>Vista Komanwel</div>
+            <div class="hero-stat-num serif">${ZONES.length}<em> zones</em></div>
+            <div class="hero-stat-label">On campus<br>and nearby</div>
           </div>
         </div>
       </section>
@@ -1055,8 +1073,6 @@
     else if (sort === 'oldest') results.sort((a, b) => a.createdAt - b.createdAt);
     else results.sort((a, b) => b.createdAt - a.createdAt);
 
-    const zoneList = ZONES.slice(0, 12).concat(['South View', 'Vista Komanwel']);
-
     const activeFilterCount = cats.length + zones.length + conds.length +
       (min != null ? 1 : 0) + (max != null ? 1 : 0) + (freeOnly ? 1 : 0);
 
@@ -1097,9 +1113,10 @@
 
           <div class="filter-group">
             <div class="filter-title">Pickup point</div>
+            ${ZONE_GROUPS.map(g => `<div class="zone-group-label">${esc(g.label)}</div>
             <div class="chip-row">
-              ${zoneList.map(z => `<button class="chip${zones.includes(z) ? ' active' : ''}" data-fzone="${esc(z)}">${esc(z)}</button>`).join('')}
-            </div>
+              ${g.zones.map(z => `<button class="chip${zones.includes(z) ? ' active' : ''}" data-fzone="${esc(z)}">${esc(z)}</button>`).join('')}
+            </div>`).join('')}
           </div>
 
           ${activeFilterCount ? `<button class="btn btn-quiet btn-block btn-sm" id="clearFilters">Clear all filters</button>` : ''}
@@ -1402,7 +1419,7 @@
             <div class="field span-2">
               <label class="field-label" for="pZone">Pickup point <span class="req">*</span></label>
               <select class="select" id="pZone">
-                ${ZONES.map(z => `<option value="${esc(z)}"${z === me.zone ? ' selected' : ''}>${esc(z)}${z === me.zone ? ' (your usual)' : ''}</option>`).join('')}
+                ${zoneOptions(me.zone, ' (your usual)')}
               </select>
               <div class="field-hint">This is where the buyer collects. Be specific — "KK7" is better than "campus".</div>
             </div>
@@ -1607,7 +1624,7 @@
         <div class="field">
           <label class="field-label" for="editZone">Usual pickup zone</label>
           <select class="select" id="editZone">
-            ${ZONES.map(z => `<option value="${esc(z)}"${z === user.zone ? ' selected' : ''}>${esc(z)}</option>`).join('')}
+            ${zoneOptions(user.zone)}
           </select>
           <div class="field-hint">Defaults your listings to this point. You can still change it per item.</div>
         </div>

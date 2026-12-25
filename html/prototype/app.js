@@ -175,6 +175,7 @@
       if (!it.status) it.status = 'ACTIVE';
       if (!it.bg) it.bg = '#E5E7DE';
       if (typeof it.views !== 'number') it.views = 0;
+      if (!it.viewLog || typeof it.viewLog !== 'object') it.viewLog = {};
       // schema 3: listings may carry real photos; `photo` mirrors the cover
       if (!Array.isArray(it.photos)) it.photos = [];
       it.photos = it.photos.filter(p => typeof p === 'string' && p);
@@ -1170,12 +1171,49 @@
   /* ══════════════════════════════════════════════════════════
      M4 · ITEM DETAIL
      ══════════════════════════════════════════════════════════ */
+  /* One person is one view per ten minutes, however often they reopen the
+     page. A person is their account, or this browser while signed out. The log
+     travels with the listing, so the rule holds across a phone and a laptop. */
+  const VIEW_WINDOW = 10 * 60 * 1000;
+  const VISITOR_KEY = KEY + '.visitor';
+  let viewPending = true;      // a page was opened and has not been counted yet
+
+  function visitorId() {
+    try {
+      let id = localStorage.getItem(VISITOR_KEY);
+      if (!id) {
+        id = 'guest-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(VISITOR_KEY, id);
+      }
+      return id;
+    } catch (e) { return 'guest'; }
+  }
+
+  function countView(item) {
+    /* Redraws are not visits: only opening the page sets viewPending. Over
+       http, wait for the shared copy, or it would overwrite the count. */
+    if (!viewPending) return;
+    if (/^https?:$/.test(location.protocol) && !worldOn) return;
+    viewPending = false;
+
+    const now = Date.now();
+    const log = item.viewLog || (item.viewLog = {});
+    const recent = (id) => log[id] && Math.abs(now - log[id]) < VIEW_WINDOW;
+    const guest = visitorId();
+    /* someone who looked and then signed in is still the same person */
+    if (recent(db.sessionUserId) || recent(guest)) return;
+
+    Object.keys(log).forEach(id => { if (!recent(id)) delete log[id]; });
+    log[db.sessionUserId || guest] = now;
+    item.views = (item.views || 0) + 1;
+    save();
+  }
+
   function viewItem(params) {
     const item = itemOf(params.id);
     if (!item) return viewNotFound();
 
-    item.views = (item.views || 0) + 1;
-    save();
+    countView(item);
 
     const seller = userOf(item.sellerId);
     const cat = catOf(item.category);
@@ -1226,6 +1264,7 @@
               ? photos.map((src, i) => `<button class="gallery-thumb${i === 0 ? ' active' : ''}" data-gallery="${i}" data-photo="${src}"><img src="${src}" alt="Photo ${i + 1}"></button>`).join('')
               : glyphs.map((g, i) => `<button class="gallery-thumb${i === 0 ? ' active' : ''}" data-gallery="${i}" data-glyph="${g}" style="background:${item.bg}">${g}</button>`).join('')}
           </div>
+          ${photos.length ? '<div class="gallery-hint">Double-click the photo to see it full screen</div>' : ''}
         </div>
 
         <div>
@@ -1244,7 +1283,7 @@
 
           <div class="mono" style="color:var(--ink-mute);display:flex;gap:9px;flex-wrap:wrap;align-items:center">
             <span>Posted ${timeAgo(item.createdAt)}</span><span class="dot" style="width:3px;height:3px;background:var(--ink-faint);border-radius:50%"></span>
-            <span>${item.views} views</span><span class="dot" style="width:3px;height:3px;background:var(--ink-faint);border-radius:50%"></span>
+            <span>${item.views} ${item.views === 1 ? 'view' : 'views'}</span><span class="dot" style="width:3px;height:3px;background:var(--ink-faint);border-radius:50%"></span>
             <span>${esc(cat.en)}</span>
           </div>
 
@@ -3086,7 +3125,96 @@
   route('/register', viewLogin);
   route('/admin', viewAdmin);
 
-  window.addEventListener('hashchange', render);
+  /* ──────────────────────── full-screen photos ──────────────────────── */
+  /* Lives outside #app, so a redraw underneath does not close it. */
+  let lightbox = null;
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.remove();
+    lightbox = null;
+    document.body.classList.remove('has-lightbox');
+  }
+
+  function openLightbox(photos, start) {
+    closeLightbox();
+    if (!photos.length) return;
+    let at = Math.max(0, start);
+    const many = photos.length > 1;
+    const box = document.createElement('div');
+    box.className = 'lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'Photo');
+    box.innerHTML = `
+      <img class="lightbox-img" alt="">
+      <button type="button" class="lightbox-btn lightbox-close" aria-label="Close">×</button>
+      ${many ? `<button type="button" class="lightbox-btn lightbox-prev" aria-label="Previous photo">‹</button>
+      <button type="button" class="lightbox-btn lightbox-next" aria-label="Next photo">›</button>
+      <div class="lightbox-count"></div>` : ''}`;
+    const show = (step) => {
+      at = (at + step + photos.length) % photos.length;
+      $('.lightbox-img', box).src = photos[at];
+      if (many) $('.lightbox-count', box).textContent = (at + 1) + ' / ' + photos.length;
+    };
+    show(0);
+    const openedAt = Date.now();
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('.lightbox-prev')) return show(-1);
+      if (e.target.closest('.lightbox-next')) return show(1);
+      if (Date.now() - openedAt > 350) closeLightbox();   // a third fast click is not "close"
+    });
+    box.step = show;
+    document.body.appendChild(box);
+    document.body.classList.add('has-lightbox');
+    lightbox = box;
+    $('.lightbox-close', box).focus();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') lightbox.step(-1);
+    else if (e.key === 'ArrowRight') lightbox.step(1);
+  });
+
+  /* Two quick clicks or taps on a photo open it. Timed by hand because phones
+     do not send dblclick reliably. On a card the first click is also a link,
+     so it waits a moment to see whether a second one follows. */
+  const DOUBLE_MS = 320;
+  let lastPhotoClick = { key: null, at: 0 };
+  let cardTimer = null;
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest || e.target.closest('.fav-btn')) return;
+    /* cards lay a sheen over the picture, so look inside the whole frame */
+    const frame = e.target.closest('.item-thumb, .gallery-main');
+    const img = frame && $('.thumb-photo, .gallery-img', frame);
+    if (!img || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const card = img.closest('a.item-card');
+    const key = card ? card.getAttribute('href') : img.src;
+    const now = Date.now();
+    const isDouble = lastPhotoClick.key === key && now - lastPhotoClick.at < DOUBLE_MS;
+    lastPhotoClick = isDouble ? { key: null, at: 0 } : { key, at: now };
+    if (card) e.preventDefault();
+    clearTimeout(cardTimer);
+
+    if (!isDouble) {
+      if (card) cardTimer = setTimeout(() => navigate(key), DOUBLE_MS);
+      return;
+    }
+    const itemPath = (card ? key.slice(1) : currentPath()).match(/^\/item\/([^?/]+)/);
+    const item = itemPath && itemOf(decodeURIComponent(itemPath[1]));
+    const photos = item ? photoList(item) : [img.src];
+    openLightbox(photos, photos.indexOf(img.getAttribute('src')));
+  });
+
+  window.addEventListener('hashchange', () => {
+    clearTimeout(cardTimer);
+    closeLightbox();
+    viewPending = true;
+    render();
+  });
   sweepOrders(true);
   render();
 

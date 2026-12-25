@@ -542,6 +542,9 @@ img { display: block; max-width: 100%; }
 .chip:hover { border-color: var(--ink); }
 .chip.active { background: var(--moss); border-color: var(--moss); color: var(--paper); }
 
+.zone-group-label { font-size: 11.5px; color: var(--ink-mute); margin: 14px 0 7px; }
+.filter-title + .zone-group-label { margin-top: 0; }
+
 /* ─────────────── SIDEBAR FILTERS ─────────────── */
 .search-layout {
   display: grid;

@@ -11,12 +11,23 @@
   /* ──────────────────────── DATA: enums ──────────────────────── */
   const CATEGORIES = [
     { slug: 'furniture', zh: '家具家居', en: 'Furniture', glyph: '🛋️' },
-    { slug: 'kitchen',   zh: '厨房电器', en: 'Kitchen',   glyph: '🍚' },
+    { slug: 'kitchen',   zh: '厨房用品', en: 'Kitchen',   glyph: '🍚' },
     { slug: 'digital',   zh: '电子数码', en: 'Electronics', glyph: '💻' },
     { slug: 'transport', zh: '交通出行', en: 'Transport', glyph: '🚲' },
     { slug: 'study',     zh: '学习考试', en: 'Study',     glyph: '📚' },
     { slug: 'daily',     zh: '生活日用', en: 'Daily',     glyph: '🧺' },
-    { slug: 'apparel',   zh: '服饰鞋包', en: 'Apparel',   glyph: '👕' },
+    { slug: 'apparel',   zh: '衣服服饰', en: 'Apparel',   glyph: '👕' },
+    { slug: 'bags',      zh: '包和鞋',   en: 'Bags & Shoes', glyph: '👜' },
+    { slug: 'appliances', zh: '小家电',  en: 'Appliances', glyph: '🔌' },
+    { slug: 'beauty',    zh: '美妆个护', en: 'Beauty',    glyph: '💄' },
+    { slug: 'games',     zh: '游戏爱好', en: 'Games & Hobbies', glyph: '🎮' },
+    { slug: 'music',     zh: '乐器',     en: 'Musical Instruments', glyph: '🎸' },
+    { slug: 'sports',    zh: '运动户外', en: 'Sports & Outdoors', glyph: '🏸' },
+    { slug: 'pets',      zh: '宠物用品', en: 'Pet Supplies', glyph: '🐾' },
+    { slug: 'tickets',   zh: '门票',     en: 'Tickets',   glyph: '🎫' },
+    { slug: 'food_halal',    zh: '清真食品（未拆封）',   en: 'Halal Food (unopened)',     glyph: '🥫' },
+    { slug: 'food_nonhalal', zh: '非清真食品（未拆封）', en: 'Non-halal Food (unopened)', glyph: '🍜' },
+    { slug: 'others',    zh: '其他',     en: 'Others',    glyph: '📦' },
     { slug: 'free',      zh: '免费赠送', en: 'Free',      glyph: '🎁' },
   ];
 
@@ -1364,7 +1375,24 @@
     study:     ['📚', '📝', '📐', '🖊️', '🗂️', '📄'],
     daily:     ['🌀', '🧺', '📦', '🧴', '☂️', '👔'],
     apparel:   ['👕', '🧥', '🎒', '👟', '🧢', '👗'],
+    bags:      ['👜', '🎒', '👟', '👠', '🧳', '👛'],
+    appliances: ['🔌', '🌀', '🧊', '🧹', '🔥', '💡'],
+    beauty:    ['💄', '🧴', '🪞', '💅', '🧼', '🌸'],
+    games:     ['🎮', '🎲', '🧩', '🃏', '🎨', '📷'],
+    music:     ['🎸', '🎹', '🎻', '🥁', '🎤', '🎺'],
+    sports:    ['🏸', '⚽', '🏀', '🏋️', '⛺', '🎾'],
+    pets:      ['🐾', '🐱', '🐶', '🦴', '🐟', '🐹'],
+    tickets:   ['🎫', '🎵', '🎬', '🎭', '🎡', '🏟️'],
+    food_halal:    ['🥫', '🍪', '🍫', '🍜', '🧃', '🍵'],
+    food_nonhalal: ['🍜', '🥫', '🍪', '🍫', '🧃', '🍵'],
+    others:    ['📦', '🪴', '🧸', '🖼️', '🔧', '✨'],
     free:      ['🎁', '📦', '🧺', '☂️', '🌀', '🪴'],
+  };
+
+  /* Shown under the category menu once one of these is picked. */
+  const CATEGORY_HINTS = {
+    food_halal: 'Sealed packs only, with a halal logo on the pack. Add a photo of the logo and write the expiry date in the description.',
+    food_nonhalal: 'Sealed packs only. Write the expiry date in the description. Not sure whether it is halal? List it here. No alcohol.',
   };
 
   function viewPublish(params, query) {
@@ -1393,6 +1421,7 @@
               <select class="select" id="pCategory">
                 ${CATEGORIES.map(c => `<option value="${c.slug}">${c.glyph} ${esc(c.en)} — ${esc(c.zh)}</option>`).join('')}
               </select>
+              <div class="field-hint" id="catHint" aria-live="polite"></div>
             </div>
 
             <div class="field">
@@ -1432,7 +1461,7 @@
 
             <div class="field span-2">
               <label class="field-label" for="pPhoto">Photos <span class="opt">optional · up to 3</span></label>
-              <div class="field-hint" style="margin-bottom:8px">Listings with a real photo get far more replies. Everything stays in your browser — nothing is uploaded anywhere.</div>
+              <div class="field-hint" style="margin-bottom:8px">Listings with a real photo get far more replies. Photos are saved on the CampusLoop server so buyers can see them. Leave out faces, addresses and ID cards.</div>
               <label class="photo-drop" id="photoDrop">
                 <input class="photo-input" id="pPhoto" type="file" accept="image/*" multiple>
                 <span class="photo-drop-glyph" aria-hidden="true">📷</span>
@@ -1611,7 +1640,7 @@
             <label class="btn btn-quiet btn-sm" for="avatarInput">Choose a photo</label>
             <input type="file" id="avatarInput" accept="image/*" hidden>
             <button class="btn btn-quiet btn-sm" type="button" id="avatarClear"${shown ? '' : ' hidden'}>Use my initials</button>
-            <div class="field-hint">A square crop, shrunk to ${AVATAR_MAX_EDGE}px. Everything stays in this browser.</div>
+            <div class="field-hint">A square crop, shrunk to ${AVATAR_MAX_EDGE}px. Saved on the CampusLoop server and shown next to your name.</div>
           </div>
         </div>
 
@@ -2797,6 +2826,9 @@
       const bgFor = (slug) => ({
         furniture: '#DCE4EC', kitchen: '#EDE4D3', digital: '#DAE3EA', transport: '#E8E0EC',
         study: '#EFE3D4', daily: '#E2E8E5', apparel: '#E9E1DA', free: '#E8E0EC',
+        bags: '#EADFD6', appliances: '#DDE6E6', beauty: '#F0DEE0', games: '#DFDDEC',
+        music: '#EBDFCB', sports: '#DCE8DA', pets: '#EBE3D2', tickets: '#F0E3CF',
+        food_halal: '#DDE9DC', food_nonhalal: '#F0E1D2', others: '#E5E7DE',
       }[slug] || '#E5E7DE');
 
       /* Files never leave the page: draw into a canvas, scale the long edge to
@@ -2905,6 +2937,7 @@
 
       const rebuildPicker = () => {
         const opts = PUBLISH_GLYPHS[catSel.value] || PUBLISH_GLYPHS.furniture;
+        $('#catHint', root).textContent = CATEGORY_HINTS[catSel.value] || '';
         chosenGlyph = opts[0];
         picker.innerHTML = opts.map((g, i) =>
           `<button type="button" class="emoji-opt${i === 0 ? ' active' : ''}" data-glyph="${g}">${g}</button>`).join('');

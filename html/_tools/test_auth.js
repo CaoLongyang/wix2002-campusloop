@@ -78,7 +78,13 @@ async function getTarget() {
       }
       return r.result && r.result.result ? r.result.result.value : undefined;
     };
-    const centreOf = async sel => evaluate(`(async () => {
+    /* Edge's own extension / sync tabs can take the foreground during a
+       headless run and leave this page hidden. A hidden tab stops
+       requestAnimationFrame, so the measurement below would wait forever.
+       Ask for the front again right before measuring. */
+    const centreOf = async sel => {
+      await send('Page.bringToFront', {});
+      return evaluate(`(async () => {
       const el = document.querySelector(${JSON.stringify(sel)});
       if (!el) return null;
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -88,6 +94,7 @@ async function getTarget() {
       const hit = document.elementFromPoint(x, y);
       return { x, y, onTop: hit === el || (hit && el.contains(hit)) };
     })()`);
+    };
     const clickSel = async sel => {
       const box = await centreOf(sel);
       if (!box) throw new Error('no element for ' + sel);

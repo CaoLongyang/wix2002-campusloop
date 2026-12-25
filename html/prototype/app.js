@@ -797,6 +797,10 @@
     // the message views own the full viewport height on phones and already
     // clear the fixed bottom nav, so the global body padding must not double up
     document.body.classList.toggle('is-msg-view', seg === 'messages' || seg === 'chat');
+
+    // the login page is a doorway, not a tab: the phone bar would only
+    // highlight "Me" and eat the bottom of the sign-in card
+    document.body.classList.toggle('is-auth-view', seg === 'login' || seg === 'register');
   }
 
   function unreadCount() {
@@ -1044,7 +1048,11 @@
     return `
     <div class="page page-wide">
       <div class="search-layout">
-        <aside class="filter-panel" id="filterPanel">
+        <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="${filterOpen}" aria-controls="filterPanel">
+          <span>Filters${activeFilterCount ? ` · ${activeFilterCount} active` : ''}</span>
+          <svg class="chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <aside class="filter-panel${filterOpen ? ' is-open' : ''}" id="filterPanel">
           <div class="filter-group">
             <div class="filter-title">Category</div>
             <div class="chip-row">
@@ -2054,6 +2062,11 @@
      Any other action or a route change clears it. */
   let pendingDelete = null;
 
+  /* On phones the filter panel is folded behind a "Filters" button; on a
+     desktop it is always shown. Kept outside render() so picking a chip
+     (which re-renders) does not slam the panel shut in your face. */
+  let filterOpen = false;
+
   /* ─────────────────────── login screen ─────────────────────── */
 
   /* A UM student's @siswa.um.edu.my mailbox *is* a Google account, so Google
@@ -2360,6 +2373,11 @@
     });
 
     /* --- search filters --- */
+    const filterToggle = $('#filterToggle', root);
+    if (filterToggle) filterToggle.addEventListener('click', () => {
+      filterOpen = !filterOpen;
+      render();
+    });
     $$('[data-fcat]', root).forEach(btn => btn.addEventListener('click', () =>
       setQuery(q => toggleInList(q, 'cat', btn.dataset.fcat))));
     $$('[data-fcond]', root).forEach(btn => btn.addEventListener('click', () =>

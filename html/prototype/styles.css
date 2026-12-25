@@ -550,6 +550,8 @@ img { display: block; max-width: 100%; }
   align-items: start;
   padding-top: 26px;
 }
+/* the phone-only toggle; on a desktop the sidebar is just there */
+.filter-toggle { display: none; }
 .filter-panel {
   position: sticky; top: calc(var(--header-h) + 20px);
   display: flex; flex-direction: column; gap: 22px;
@@ -1290,7 +1292,22 @@ img { display: block; max-width: 100%; }
 
 @media (max-width: 900px) {
   .search-layout { grid-template-columns: 1fr; }
-  .filter-panel { position: static; }
+  /* the sidebar is full-width here and, open by default, was taller than the
+     phone screen: the listings — the thing you came for — started below the
+     fold. On small screens it folds behind one button instead. */
+  .filter-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; gap: 10px;
+    padding: 13px 16px;
+    background: var(--paper-card);
+    border: 1.5px solid var(--ink); border-radius: var(--r-md);
+    font-size: 14px; font-weight: 600; color: var(--ink);
+    text-align: left;
+  }
+  .filter-toggle .chev { width: 18px; height: 18px; flex-shrink: 0; transition: transform .18s; }
+  .filter-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .filter-panel { position: static; display: none; }
+  .filter-panel.is-open { display: flex; }
   .order-detail-grid { grid-template-columns: 1fr; }
   .order-summary { position: static; }
   .auth-wrap { grid-template-columns: 1fr; }
@@ -1299,8 +1316,11 @@ img { display: block; max-width: 100%; }
   .msg-layout { grid-template-columns: 1fr; height: calc(100dvh - var(--header-h)); min-height: 0; }
   .msg-list { border-right: none; border-bottom: 1.5px solid var(--ink); max-height: none; }
   .chat-pane { height: calc(100dvh - var(--header-h)); min-height: 0; }
-  /* the bottom nav is fixed on phones, so keep the composer above it */
-  .msg-layout:not(.is-idle) .chat-pane { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  /* the bottom nav is fixed on phones, and its publish button sticks up above
+     the bar, so the composer has to clear both to keep Send tappable */
+  .msg-layout:not(.is-idle) .chat-pane { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .admin-nav { align-items: center; gap: 4px; }
+  .admin-link { flex-shrink: 0; white-space: nowrap; }
   /* on phones the "pick a conversation" placeholder is dead space:
      the list itself is the whole screen until a chat is opened */
   .msg-layout.is-idle .chat-pane { display: none; }
@@ -1316,15 +1336,33 @@ img { display: block; max-width: 100%; }
   .site-header { grid-template-columns: auto 1fr auto; gap: 10px; padding: 0 14px; }
   .search-bar { display: none; }
   .brand-text { font-size: 21px; }
-  .header-actions .btn-ghost .label,
-  .header-actions .btn-primary .label { display: none; }
+  /* Messages and Post already live in the bottom bar, so repeating them as
+     three round buttons up here only crowded the brand off small screens.
+     The header keeps the door that is not in the bar: Sign in / your avatar. */
+  .header-actions #navMessages,
+  .header-actions .btn-primary { display: none; }
   .header-actions .btn { padding: 0 12px; width: 42px; }
+  /* an empty circle is not a sign-in affordance — give the label its room back */
+  .header-actions #navSignIn { width: auto; padding: 0 15px; }
+  .header-actions #navSignIn .label { display: inline; }
   .avatar-btn { width: 38px; height: 38px; }
-  body { padding-bottom: 66px; }
+  /* clear the fixed bottom bar AND the publish button that rises above it */
+  body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   /* the message views already reserve room for the fixed nav, so the page
      padding would only create a phantom scroll strip under the composer */
   body.is-msg-view { padding-bottom: 0; overflow: hidden; }
+  /* the sign-in card is the page; the quote panel would push it below the fold */
+  .auth-side { display: none; }
+  .auth-main { padding: 26px 18px 40px; }
+  .auth-wrap { min-height: calc(100dvh - var(--header-h)); }
+  body.is-auth-view { padding-bottom: 0; }
+  body.is-auth-view .bottom-nav { display: none; }
 
+  .section { margin: 30px 0; }
+  .hero-stats { grid-template-columns: 1fr 1fr; column-gap: 18px; }
+  .hero-stat { flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 0; }
+  .hero-stat-label { text-align: left; }
+  .gallery-main { aspect-ratio: 4 / 3; }
   .item-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
   .item-body { padding: 10px 11px 11px; }
   .item-title { font-size: 13px; min-height: 2.5em; }

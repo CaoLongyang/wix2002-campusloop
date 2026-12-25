@@ -336,7 +336,7 @@
       } else {
         await pushWorld();                              // first visitor seeds the server
       }
-      render();
+      renderInBackground();
     } catch (e) {
       worldOn = false;
     }
@@ -352,7 +352,7 @@
       if (!out || !out.data) return;
       if ((out.rev || 0) <= worldRev) return;           // nothing new
       adopt(out.data, out.rev);
-      render();
+      renderInBackground();
     } catch (e) { /* a blip is not worth a console error */ }
   }
 
@@ -704,7 +704,24 @@
     return AUTH_PREFIXES.some(p => path === p || path.startsWith(p + '/'));
   }
 
+  /* A redraw replaces the whole page, so one that nobody asked for (another
+     student's change arriving, the order timer) must not land while a form is
+     being filled in: it would wipe the text and the photos. The new data is
+     already in `db`; the page simply catches up on the next navigation. */
+  const LONG_FORMS = '#publishForm, #profileEditForm';
+  let formTouched = false;
+  ['focusin', 'pointerdown', 'input', 'change', 'drop'].forEach(ev =>
+    document.addEventListener(ev, (e) => {
+      if (e.target && e.target.closest && e.target.closest(LONG_FORMS)) formTouched = true;
+    }, true));
+
+  function renderInBackground() {
+    if (formTouched && db.sessionUserId && $(LONG_FORMS)) return;
+    render();
+  }
+
   function render() {
+    formTouched = false;
     const [pathPart, queryPart] = currentPath().split('?');
     const path = pathPart || '/';
     const query = new URLSearchParams(queryPart || '');
@@ -3088,7 +3105,7 @@
   });
 
   // the 7-day rules must fire even if nobody navigates
-  setInterval(() => { if (sweepOrders(false)) render(); }, 60000);
+  setInterval(() => { if (sweepOrders(false)) renderInBackground(); }, 60000);
 
   /* developer helper */
   window.__renderForTest = render;

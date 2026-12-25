@@ -45,6 +45,13 @@ CONFIG_PATH = Path(os.environ.get("CAMPUSLOOP_MAIL_CONFIG") or ROOT / "mail.conf
 WORLD_PATH = Path(os.environ.get("CAMPUSLOOP_DATA") or ROOT / "data.json")
 WORLD_LOCK = threading.Lock()
 
+# Optional: keep the world in Postgres instead of data.json. Free hosts wipe the
+# disk whenever they sleep or redeploy; a database outlives both. Without
+# DATABASE_URL nothing changes and data.json is used as before.
+DATABASE_URL = (os.environ.get("DATABASE_URL") or "").strip()
+DB_RECHECK = 30             # seconds before asking the database for a newer rev
+WORLD_CACHE = {"loaded": False, "rev": 0, "data": None, "checked": 0.0}
+
 CODE_TTL = 10 * 60          # seconds
 MAX_TRIES = 5
 RESEND_GAP = 20             # seconds between sends for the same address
@@ -581,7 +588,7 @@ def push_code(to_addr, code):
         return False
 
 
-def read_world():
+def _read_world_file():
     """Return (rev, data). rev 0 with data None means nobody has posted yet."""
     with WORLD_LOCK:
         if not WORLD_PATH.exists():
@@ -594,7 +601,7 @@ def read_world():
             return None
 
 
-def write_world(data):
+def _write_world_file(data):
     """Bump the revision and replace the file in one step.
 
     Written to a temp file first: a half-written data.json would take the whole
@@ -613,6 +620,88 @@ def write_world(data):
         tmp.write_text(json.dumps(payload), encoding="utf-8")
         os.replace(tmp, WORLD_PATH)
         return rev
+
+
+class WorldUnavailable(Exception):
+    """The database did not answer, so nobody knows what the world holds."""
+
+
+def _db_connect():
+    import psycopg                                    # only needed with DATABASE_URL
+
+    return psycopg.connect(DATABASE_URL, connect_timeout=10)
+
+
+def init_world_db():
+    """Create the one-row table the world lives in, and load what it holds."""
+    with _db_connect() as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS campusloop_world ("
+            " id integer PRIMARY KEY CHECK (id = 1),"
+            " rev bigint NOT NULL,"
+            " at bigint NOT NULL,"
+            " data text NOT NULL)"
+        )
+    with WORLD_LOCK:
+        _refresh_world_cache()
+
+
+def _refresh_world_cache():
+    """Reload from the database if it moved on. Caller holds WORLD_LOCK.
+
+    Every open page polls every few seconds, so the answer is kept in memory and
+    only the revision number is checked, at most once per DB_RECHECK.
+    """
+    with _db_connect() as conn:
+        row = conn.execute("SELECT rev FROM campusloop_world WHERE id = 1").fetchone()
+        rev = int(row[0]) if row else 0
+        if not WORLD_CACHE["loaded"] or rev != WORLD_CACHE["rev"]:
+            row = conn.execute("SELECT rev, data FROM campusloop_world WHERE id = 1").fetchone()
+            rev, data = (int(row[0]), json.loads(row[1])) if row else (0, None)
+            WORLD_CACHE.update(rev=rev, data=data)
+        WORLD_CACHE.update(loaded=True, checked=time.time())
+
+
+def _read_world_db():
+    with WORLD_LOCK:
+        if not WORLD_CACHE["loaded"] or time.time() - WORLD_CACHE["checked"] > DB_RECHECK:
+            try:
+                _refresh_world_cache()
+            except Exception as exc:                  # noqa: BLE001
+                print(f"[world] database read failed: {type(exc).__name__}")
+                # Never answer "empty" here: the first browser to see an empty
+                # world seeds it, which would overwrite everyone's listings.
+                if not WORLD_CACHE["loaded"]:
+                    raise WorldUnavailable() from exc
+                WORLD_CACHE["checked"] = time.time()
+        return (WORLD_CACHE["rev"], WORLD_CACHE["data"])
+
+
+def _write_world_db(data):
+    with WORLD_LOCK:
+        try:
+            with _db_connect() as conn:
+                row = conn.execute(
+                    "INSERT INTO campusloop_world (id, rev, at, data) VALUES (1, 1, %s, %s)"
+                    " ON CONFLICT (id) DO UPDATE SET rev = campusloop_world.rev + 1,"
+                    " at = EXCLUDED.at, data = EXCLUDED.data RETURNING rev",
+                    (int(time.time()), json.dumps(data)),
+                ).fetchone()
+        except Exception as exc:                      # noqa: BLE001
+            print(f"[world] database write failed: {type(exc).__name__}")
+            raise WorldUnavailable() from exc
+        WORLD_CACHE.update(loaded=True, rev=int(row[0]), data=data, checked=time.time())
+        return WORLD_CACHE["rev"]
+
+
+def read_world():
+    """Return (rev, data) from the database if one is configured, else the file."""
+    return _read_world_db() if DATABASE_URL else _read_world_file()
+
+
+def write_world(data):
+    """Save the world and return its new revision."""
+    return _write_world_db(data) if DATABASE_URL else _write_world_file(data)
 
 
 def clean_email(raw):
@@ -1027,7 +1116,10 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json({"ok": True, "google": google_public(demo=self._is_local())})
 
         if path == "/api/world":
-            rev, data = read_world()
+            try:
+                rev, data = read_world()
+            except WorldUnavailable:
+                return self._json({"ok": False, "msg": "database unavailable"}, 503)
             return self._json({"ok": True, "rev": rev, "data": data})
 
         if path == "/setup-mail":
@@ -1044,7 +1136,10 @@ class Handler(SimpleHTTPRequestHandler):
             data = self._body().get("data")
             if not isinstance(data, dict):
                 return self._json({"ok": False, "msg": "expected a data object"}, 400)
-            rev = write_world(data)
+            try:
+                rev = write_world(data)
+            except WorldUnavailable:
+                return self._json({"ok": False, "msg": "database unavailable"}, 503)
             return self._json({"ok": True, "rev": rev})
 
         if path == "/setup-mail":
@@ -1336,7 +1431,22 @@ def main():
         return 1
 
     print(f"CampusLoop - serving {WEB_ROOT}")
-    print(f"world       - {WORLD_PATH}")
+    if DATABASE_URL:
+        # Stop here rather than run without storage: a failed deploy is visible,
+        # listings that quietly vanish are not.
+        for attempt in range(1, 4):
+            try:
+                init_world_db()
+                break
+            except Exception as exc:                  # noqa: BLE001
+                print(f"[world] database not ready ({attempt}/3): {type(exc).__name__}")
+                if attempt == 3:
+                    print("Check DATABASE_URL, and that requirements.txt was installed.")
+                    return 1
+                time.sleep(2)
+        print(f"world       - Postgres (rev {WORLD_CACHE['rev']})")
+    else:
+        print(f"world       - {WORLD_PATH}")
     print(f"mail        - {mail_banner()}")
     print(f"open        - http://localhost:{port}/")
     try:

@@ -1634,3 +1634,31 @@ img { display: block; max-width: 100%; }
   position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   padding: 5px 12px; border-radius: 99px; font-size: 13px; color: #fff; background: rgba(0, 0, 0, .55);
 }
+
+/* ── avatar cropper ────────────────────────────────────────── */
+.cropper {
+  position: fixed; inset: 0; z-index: 9400; padding: 16px;
+  display: grid; place-items: center; overflow-y: auto;
+  background: rgba(12, 16, 14, .72);
+}
+.cropper-card {
+  width: 100%; max-width: 352px; padding: 22px;
+  background: var(--paper-card); border: 1.5px solid var(--ink);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
+}
+.cropper-title { margin: 0 0 14px; font-size: 26px; font-weight: 400; line-height: 1.15; }
+.cropper-stage {
+  position: relative; width: 100%; aspect-ratio: 1; overflow: hidden;
+  border-radius: var(--r-md); background: var(--mute-bg);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.cropper-stage:active { cursor: grabbing; }
+.cropper-stage:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.cropper-img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.cropper-ring {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 2px solid #fff; box-shadow: 0 0 0 999px rgba(12, 16, 14, .55);
+}
+.cropper-zoom { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; font-size: 13px; }
+.cropper-zoom input { flex: 1; min-width: 0; height: 28px; accent-color: var(--loop); }
+.cropper-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }

@@ -1588,32 +1588,167 @@
   const AVATAR_MAX_EDGE = 256;
   const AVATAR_QUALITY = 0.85;
 
-  const readAvatar = (file) => new Promise((resolve, reject) => {
+  const loadPhoto = (file) => new Promise((resolve, reject) => {
     if (!file || !/^image\//.test(file.type)) { reject(new Error('not an image')); return; }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('unreadable'));
     reader.onload = () => {
       const img = new Image();
       img.onerror = () => reject(new Error('unreadable'));
-      img.onload = () => {
-        const scale = Math.min(1, AVATAR_MAX_EDGE / Math.max(img.width, img.height));
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        /* the avatar is drawn as a circle, so crop to the largest centred
-           square and make the canvas that size - a landscape photo keeps its
-           middle instead of being squashed */
-        const side = Math.min(w, h);
-        const canvas = document.createElement('canvas');
-        canvas.width = side;
-        canvas.height = side;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, side, side);
-        resolve(canvas.toDataURL('image/jpeg', AVATAR_QUALITY));
-      };
+      img.onload = () => (img.naturalWidth && img.naturalHeight)
+        ? resolve(img) : reject(new Error('unreadable'));
       img.src = String(reader.result);
     };
     reader.readAsDataURL(file);
   });
+
+  /* The student chooses which part of the photo becomes the avatar: drag to
+     move, slider / wheel / pinch to zoom. Lives on <body>, not in #app, so a
+     background render cannot wipe it half-way through. */
+  const CROP_MAX_ZOOM = 5;
+  let closeCropper = null;
+
+  function openCropper(img) {
+    if (closeCropper) closeCropper();
+    return new Promise((resolve) => {
+      const back = document.activeElement;
+      const box = document.createElement('div');
+      box.className = 'cropper';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', 'cropTitle');
+      box.innerHTML = `
+        <div class="cropper-card">
+          <h2 class="serif cropper-title" id="cropTitle">Position your photo</h2>
+          <div class="cropper-stage" tabindex="0" role="group" aria-label="Photo position. Use the arrow keys to move it.">
+            <div class="cropper-ring"></div>
+          </div>
+          <label class="cropper-zoom"><span>Zoom</span>
+            <input type="range" min="1" max="${CROP_MAX_ZOOM}" step="0.01" value="1"></label>
+          <div class="field-hint">Drag the photo to choose what shows inside the circle.</div>
+          <div class="cropper-actions">
+            <button type="button" class="btn btn-quiet" data-crop="cancel">Cancel</button>
+            <button type="button" class="btn btn-primary" data-crop="use">Use photo</button>
+          </div>
+        </div>`;
+      const stage = $('.cropper-stage', box);
+      const slider = $('input[type="range"]', box);
+      img.className = 'cropper-img';
+      img.alt = '';
+      img.draggable = false;
+      stage.prepend(img);
+      document.body.appendChild(box);
+      document.body.classList.add('has-lightbox');
+
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const size = stage.clientWidth;
+      const fit = size / Math.min(iw, ih);   // zoom 1 = short edge fills the circle
+      let zoom = 1;
+      let x = (size - iw * fit) / 2;
+      let y = (size - ih * fit) / 2;
+
+      const paint = () => {
+        const k = fit * zoom;
+        /* never let an edge of the photo come inside the frame */
+        x = Math.min(0, Math.max(size - iw * k, x));
+        y = Math.min(0, Math.max(size - ih * k, y));
+        img.style.width = iw * k + 'px';
+        img.style.height = ih * k + 'px';
+        img.style.transform = `translate(${x}px, ${y}px)`;
+        slider.value = zoom;
+      };
+      /* zoom while keeping the point (px, py) of the frame where it is */
+      const zoomTo = (next, px = size / 2, py = size / 2) => {
+        next = Math.min(CROP_MAX_ZOOM, Math.max(1, next));
+        const r = next / zoom;
+        x = px - (px - x) * r;
+        y = py - (py - y) * r;
+        zoom = next;
+        paint();
+      };
+
+      const fingers = new Map();
+      const middle = () => {
+        const p = [...fingers.values()];
+        const r = stage.getBoundingClientRect();
+        return {
+          x: p.reduce((n, q) => n + q.x, 0) / p.length - r.left - stage.clientLeft,
+          y: p.reduce((n, q) => n + q.y, 0) / p.length - r.top - stage.clientTop,
+          gap: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0,
+        };
+      };
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.button || fingers.size > 1) return;
+        stage.setPointerCapture(e.pointerId);
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!fingers.has(e.pointerId)) return;
+        const was = middle();
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const now = middle();
+        x += now.x - was.x;
+        y += now.y - was.y;
+        if (was.gap && now.gap) zoomTo(zoom * now.gap / was.gap, now.x, now.y);
+        else paint();
+      });
+      const lift = (e) => fingers.delete(e.pointerId);
+      stage.addEventListener('pointerup', lift);
+      stage.addEventListener('pointercancel', lift);
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const r = stage.getBoundingClientRect();
+        zoomTo(zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      slider.addEventListener('input', () => zoomTo(Number(slider.value)));
+
+      const finish = (result) => {
+        document.removeEventListener('keydown', onKey);
+        box.remove();
+        document.body.classList.remove('has-lightbox');
+        closeCropper = null;
+        if (back && back.isConnected) back.focus();
+        resolve(result);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') { finish(null); return; }
+        if (e.key === 'Tab') {   // keep the keyboard inside the dialog
+          const stops = [stage, slider, ...$$('button', box)];
+          const at = stops.indexOf(document.activeElement);
+          e.preventDefault();
+          stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+          return;
+        }
+        if (document.activeElement !== stage) return;
+        const step = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        x += step[0];
+        y += step[1];
+        paint();
+      };
+      document.addEventListener('keydown', onKey);
+      $('[data-crop="cancel"]', box).addEventListener('click', () => finish(null));
+      $('[data-crop="use"]', box).addEventListener('click', () => {
+        const k = fit * zoom;
+        const side = size / k;   // the frame, measured in the photo's own pixels
+        const edge = Math.max(1, Math.min(AVATAR_MAX_EDGE, Math.round(side)));
+        const canvas = document.createElement('canvas');
+        canvas.width = edge;
+        canvas.height = edge;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';   // JPEG has no transparency; without this a PNG turns black
+        ctx.fillRect(0, 0, edge, edge);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, -x / k, -y / k, side, side, 0, 0, edge, edge);
+        finish(canvas.toDataURL('image/jpeg', AVATAR_QUALITY));
+      });
+      closeCropper = () => finish(null);
+      paint();
+      stage.focus();
+    });
+  }
 
   /* Held outside the DOM so a re-render does not throw away a chosen photo
      before the student presses Save. */
@@ -1640,7 +1775,7 @@
             <label class="btn btn-quiet btn-sm" for="avatarInput">Choose a photo</label>
             <input type="file" id="avatarInput" accept="image/*" hidden>
             <button class="btn btn-quiet btn-sm" type="button" id="avatarClear"${shown ? '' : ' hidden'}>Use my initials</button>
-            <div class="field-hint">A square crop, shrunk to ${AVATAR_MAX_EDGE}px. Saved on the CampusLoop server and shown next to your name.</div>
+            <div class="field-hint">Drag and zoom to choose what shows. Saved on the CampusLoop server and shown next to your name.</div>
           </div>
         </div>
 
@@ -3099,25 +3234,33 @@
         name: (typed && typed.value) || u.name,
         picture: avatarDraft !== null ? avatarDraft : u.picture,
       });
+      const clear = $('#avatarClear', root);
+      if (clear) clear.hidden = !(avatarDraft !== null ? avatarDraft : u.picture);
     };
 
     if (avatarInput) avatarInput.addEventListener('change', async () => {
       const file = avatarInput.files && avatarInput.files[0];
+      avatarInput.value = '';   // so picking the same photo again still counts as a change
       if (!file) return;
+      let img;
       try {
-        avatarDraft = await readAvatar(file);
+        img = await loadPhoto(file);
       } catch (e) {
         toast('That file is not an image we can read', '!');
         return;
       }
-      /* re-render so the preview shows the crop that will actually be saved */
-      render();
+      if (currentPath() !== '/me/edit') return;
+      const cropped = await openCropper(img);
+      if (!cropped) return;   // cancelled: keep the photo they had
+      avatarDraft = cropped;
+      /* repaint only the preview - a full render() would undo a half-typed name */
+      repaintAvatar();
     });
 
     const avatarClear = $('#avatarClear', root);
     if (avatarClear) avatarClear.addEventListener('click', () => {
       avatarDraft = '';
-      render();
+      repaintAvatar();
     });
     repaintAvatar();
 
@@ -3140,6 +3283,8 @@
       user.zone = zone;
       if (avatarDraft === '') delete user.picture;
       else if (avatarDraft) user.picture = avatarDraft;
+      /* they chose, so the next Google sign-in must not put its own photo back */
+      if (avatarDraft !== null) user.photoSet = true;
       save();
       avatarDraft = null;
       toast('Profile updated', '✓');
@@ -3262,6 +3407,7 @@
   window.addEventListener('hashchange', () => {
     clearTimeout(cardTimer);
     closeLightbox();
+    if (closeCropper) closeCropper();
     viewPending = true;
     render();
   });

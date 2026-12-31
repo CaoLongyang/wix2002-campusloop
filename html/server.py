@@ -1120,6 +1120,11 @@ class Handler(SimpleHTTPRequestHandler):
                 rev, data = read_world()
             except WorldUnavailable:
                 return self._json({"ok": False, "msg": "database unavailable"}, 503)
+            # A poll says which revision it already holds. When nothing changed,
+            # answer without the data: resending every photo burns bandwidth.
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path or "").query)
+            if data is not None and query.get("rev", [""])[0] == str(rev):
+                return self._json({"ok": True, "rev": rev})
             return self._json({"ok": True, "rev": rev, "data": data})
 
         if path == "/setup-mail":

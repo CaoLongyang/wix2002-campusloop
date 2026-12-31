@@ -1040,7 +1040,7 @@
           '<a class="btn btn-primary" href="#/publish">Post an item</a>')}
       </section>`}
 
-      <section class="section" style="margin-bottom:60px">
+      <section class="section">
         <div class="card" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center;padding:clamp(22px,3.5vw,40px);background:var(--moss);color:var(--paper);border-color:var(--ink)">
           <div>
             <div style="font-family:var(--ff-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;opacity:.72;margin-bottom:9px">Leaving soon?</div>
@@ -1048,6 +1048,18 @@
             <p style="font-size:14.5px;line-height:1.6;opacity:.85;max-width:52ch">Graduating students tell us the same thing: the hardest part is not the price, it is the deadline. Post it, set a pickup point, and someone will come get it before your flight.</p>
           </div>
           <a class="btn btn-primary btn-lg" href="#/publish">Post an item</a>
+        </div>
+      </section>
+
+      <!-- Collaboration partner: Karun Hijau -->
+      <section class="section" style="margin-bottom:60px">
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:20px 26px;align-items:center;justify-content:space-between;padding:clamp(20px,3vw,32px)">
+          <div style="flex:1 1 280px;min-width:0">
+            <div class="hero-eyebrow" style="margin-bottom:9px">Our collaborator</div>
+            <h3 class="serif" style="font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 8px">In collaboration with <em style="color:var(--moss)">Karun Hijau</em></h3>
+            <p style="font-size:14.5px;line-height:1.6;color:var(--ink-soft);max-width:56ch;margin:0">Got something nobody wants to buy or collect? Our partner Karun Hijau offers a door-to-door pickup service for unwanted items.</p>
+          </div>
+          <a class="btn btn-ghost" href="https://www.karunhijau.com/" target="_blank" rel="noopener noreferrer">Visit Karun Hijau ↗</a>
         </div>
       </section>
     </div>`;

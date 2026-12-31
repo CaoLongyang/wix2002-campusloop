@@ -376,7 +376,7 @@
     if (!worldOn || pushTimer) return;                  // a local edit is on its way; it wins
     if (document.hidden) return;
     try {
-      const res = await fetch(WORLD_API, { headers: { Accept: 'application/json' } });
+      const res = await fetch(WORLD_API + '?rev=' + worldRev, { headers: { Accept: 'application/json' } });
       if (!res.ok) return;
       const out = await res.json();
       if (!out || !out.data) return;
